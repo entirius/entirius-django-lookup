@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- URL guard refuses every non-public address: an address counts as internal unless the `ipaddress` stdlib marks it
+  globally reachable (shared address space `100.64.0.0/10` included), an IPv4-mapped IPv6 address is judged by its
+  IPv4 address, and an address that does not parse is refused. `LOOKUP_BLOCK_PRIVATE_HOSTS` and
+  `LOOKUP_EMBED_ALLOWED_HOSTS` work as before.
+
 ## 0.4.1 — 2026-11-18
 
 - Require `Pillow>=13.0.0` (fixes known Pillow CVEs; Pillow 13 requires Python 3.11+).
