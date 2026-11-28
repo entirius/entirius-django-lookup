@@ -43,11 +43,14 @@ def _is_internal_ip(host: str) -> bool:
 
 
 def _internal(ip_str: str) -> bool:
+    """Every address that is not globally reachable is internal; an IPv4-mapped IPv6 address counts as its IPv4."""
     try:
         ip = ipaddress.ip_address(ip_str)
     except ValueError:
-        return False
-    return ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast or ip.is_unspecified
+        return True
+    if isinstance(ip, ipaddress.IPv6Address) and ip.ipv4_mapped:
+        ip = ip.ipv4_mapped
+    return not ip.is_global or ip.is_multicast
 
 
 def assert_safe_url(url: str, allowed_hosts: Iterable[str] = ()) -> None:
