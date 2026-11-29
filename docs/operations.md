@@ -58,8 +58,8 @@ Every task runs on queue **`lookup`** (`constants.CELERY_QUEUE`); the host worke
 
 ## Outbound fetches (SSRF guard)
 
-`security/url_guard.py` — `http`/`https` only; a hostname resolving to a private, loopback, link-local,
-reserved, multicast or unspecified address is rejected unless allowlisted; redirects are never
+`security/url_guard.py` — `http`/`https` only; a hostname resolving to an address that is not globally reachable
+(`ipaddress` `is_global`, an IPv4-mapped IPv6 address judged by its IPv4) or multicast is rejected unless allowlisted; redirects are never
 auto-followed (each hop re-validated, ≤ `MAX_REDIRECTS` 3); the body is capped while streaming. A
 deliberate sibling of atlas's guard, not a shared import — lookup never depends on a catalog module.
 

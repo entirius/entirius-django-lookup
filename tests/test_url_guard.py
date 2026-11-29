@@ -69,6 +69,35 @@ def test_a_private_address_is_blocked_by_default():
         assert_safe_url(PRIVATE)
 
 
+@pytest.mark.parametrize(
+    "host",
+    [
+        "100.100.100.200",  # shared address space 100.64.0.0/10
+        "169.254.169.254",  # link-local
+        "10.0.0.1",
+        "127.0.0.1",
+        "[::1]",
+        "[::ffff:10.0.0.1]",  # IPv4-mapped private
+    ],
+)
+def test_every_non_public_address_is_refused(host):
+    with pytest.raises(ValueError, match="internal host"):
+        assert_safe_url(f"http://{host}/image.jpg")
+
+
+def test_a_public_address_passes_the_check():
+    assert_safe_url(PUBLIC)
+
+
+def test_an_address_that_does_not_parse_is_internal():
+    assert url_guard._internal("not-an-address")
+
+
+def test_the_master_switch_disables_the_check_for_shared_address_space():
+    with override_settings(LOOKUP_BLOCK_PRIVATE_HOSTS=False):
+        assert_safe_url("http://100.100.100.200/image.jpg")
+
+
 def test_the_allowlist_lets_one_named_host_through():
     """This is how the in-network embedding service is reachable without opening the whole range."""
     assert_safe_url("http://10.0.0.5/x", allowed_hosts=["10.0.0.5"])
