@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.4.2 — 2026-11-29
 
 - URL guard refuses every non-public address: an address counts as internal unless the `ipaddress` stdlib marks it
   globally reachable (shared address space `100.64.0.0/10` included), an IPv4-mapped IPv6 address is judged by its
