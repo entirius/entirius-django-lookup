@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.6.0 — 2026-12-18
+
+### Added
+
+- Name languages are settings. `LOOKUP_NAME_LANGUAGES` (default `["pl", "en", "de"]`, the order that was
+  hard-coded) picks the translation stored in `name_norm`. `LOOKUP_NAME_ALT_LANGUAGES` (default `[]`, off)
+  indexes the listed other translations in the new `Fingerprint.name_alt_norm` (GIN trigram, migration
+  `0005_fingerprint_name_alt_norm`); with it set, the word-similarity blocking leg searches both columns
+  and the token measure (L4 and the text group of `/search/` relevance) takes the best of `name_norm` and
+  each translation, so a query in another catalog language matches by name instead of by the photo alone.
+  With the setting empty nothing changes: `name_alt_norm` stays empty and blocking/scoring run as before.
+  Switched off again, blocking and scoring both ignore the translations still in the rows.
+  Run `lookup_backfill` after changing either setting.
+
+### Tests
+
+- An autouse `_no_network` fixture fails any test that opens a non-loopback connection, so the
+  suite never egresses (a dead image host used to be reached, and swallowed, by
+  `test_an_image_query_warns_that_the_image_layer_is_not_wired_yet`); that test now stubs
+  `fetch_remote`. `tests/test_no_network.py` proves the guard both ways.
+
 ## 0.5.1 — 2026-12-16
 
 ### Fixed
